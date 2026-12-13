@@ -11,3 +11,4 @@
 - Production security review and wider browser and responsive testing. Local browser login and dashboard were checked.
 - Pitch, recording and actual submission URLs.
 - Missing features are listed in README; this is a shared synthetic demo, not production software.
+- Docker image built successfully and started against temporary PostgreSQL; `/health` and the frontend returned successful responses. Temporary containers were stopped after testing.
