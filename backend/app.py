@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
+from dotenv import load_dotenv
 from typing import Literal
 import jwt
 from passlib.hash import bcrypt
@@ -13,6 +14,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, String, Integer, Numeric, Text, DateTime, ForeignKey, select, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 from mcp.server.fastmcp import FastMCP
+
+load_dotenv(Path(__file__).resolve().parent.parent / '.env.local', override=False)
 
 DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///./spendflow.db').replace('postgresql://', 'postgresql+psycopg://', 1)
 SECRET = os.getenv('SECRET_KEY', 'local-development-only-change-me')

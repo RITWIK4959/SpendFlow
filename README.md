@@ -23,7 +23,7 @@ alembic upgrade head
 MCP_API_KEY=your-long-random-key SECRET_KEY=your-long-random-session-secret uvicorn app:app --reload
 ```
 
-The local default database is SQLite for development; set `DATABASE_URL` to a PostgreSQL URL for deployment. Visit http://localhost:8000. Demo login: `demo@spendflow.app` / `SpendFlowDemo2026!`. The application seeds five department budgets at first startup.
+The local default database is SQLite for development. When present, Neon CLI’s ignored `.env.local` supplies `DATABASE_URL`; an explicitly set environment variable takes precedence. Set `DATABASE_URL` to PostgreSQL for deployment. Visit http://localhost:8000. Demo login: `demo@spendflow.app` / `SpendFlowDemo2026!`. The application seeds five department budgets at first startup.
 
 ## Deployment
 
