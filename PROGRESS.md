@@ -13,3 +13,5 @@
 - Missing features are listed in README; this is a shared synthetic demo, not production software.
 - Docker image built successfully and started against temporary PostgreSQL; `/health` and the frontend returned successful responses. Temporary containers were stopped after testing.
 - Linked the existing Neon production branch and applied migration 0001. Verified app health, demo login and five seeded departments against Neon. Neon CLI created an ignored `.env.local`; the app now loads it for local development. Neon Codex plugin installed; restart required to load it.
+
+- Vercel production deployment: https://spend-flow-xi.vercel.app. Verified public login, Neon budgets, authenticated MCP discovery and creation, browser editing and persistence. Actual Claude connector remains pending. GitHub automatic deployment link is not enabled.
