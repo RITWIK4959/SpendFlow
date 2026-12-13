@@ -126,6 +126,9 @@ async def lifespan(app):
 app = FastAPI(title='SpendFlow', lifespan=lifespan)
 @app.middleware('http')
 async def protect_mcp(request, call_next):
+    if request.scope['path'] == '/mcp':
+        request.scope['path'] = '/mcp/'
+        request.scope['raw_path'] = b'/mcp/'
     if request.url.path.rstrip('/') == '/mcp':
         supplied = request.headers.get('authorization','').removeprefix('Bearer ')
         if not MCP_KEY or not hmac.compare_digest(supplied,MCP_KEY): return JSONResponse({'detail':'Unauthorized'}, status_code=401)

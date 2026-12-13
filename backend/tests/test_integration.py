@@ -1,10 +1,10 @@
-import os, subprocess, time, httpx
+import os, subprocess, time, httpx, sys
 from pathlib import Path
 
 def test_real_http_workflow():
     db='/tmp/spendflow-http-test.db'; Path(db).unlink(missing_ok=True)
     env={**os.environ,'DATABASE_URL':os.getenv('TEST_DATABASE_URL', 'sqlite:///'+db),'MCP_API_KEY':'test-secret','SECRET_KEY':'test-session-secret','PYTHONPATH':'backend'}
-    proc=subprocess.Popen(['.venv/bin/uvicorn','app:app','--port','8125'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    proc=subprocess.Popen([sys.executable,'-m','uvicorn','app:app','--port','8125'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):
             try:
@@ -31,6 +31,7 @@ def test_real_http_workflow():
             mh={'Authorization':'Bearer test-secret','Accept':'application/json, text/event-stream','Content-Type':'application/json'}
             init={'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'test','version':'1'}}}
             r=c.post('/mcp/',headers=mh,json=init); assert r.status_code==200,r.text
+            r=c.post('/mcp',headers=mh,json=init,follow_redirects=False); assert r.status_code==200,r.text
             r=c.post('/mcp/',headers=mh,json={'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}}); assert r.status_code==200 and 'create_purchase_request' in r.text,r.text
             args={'title':'MCP laptop','department':'Engineering','vendor':'Dell','justification':'Onboarding','items':[{'name':'Laptop','quantity':1,'unit_price':'500'}]}
             r=c.post('/mcp/',headers=mh,json={'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'create_purchase_request','arguments':args}}); assert r.status_code==200 and 'MCP laptop' in r.text,r.text
