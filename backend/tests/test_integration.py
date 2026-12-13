@@ -3,7 +3,7 @@ from pathlib import Path
 
 def test_real_http_workflow():
     db='/tmp/spendflow-http-test.db'; Path(db).unlink(missing_ok=True)
-    env={**os.environ,'DATABASE_URL':'sqlite:///'+db,'MCP_API_KEY':'test-secret','SECRET_KEY':'test-session-secret','PYTHONPATH':'backend'}
+    env={**os.environ,'DATABASE_URL':os.getenv('TEST_DATABASE_URL', 'sqlite:///'+db),'MCP_API_KEY':'test-secret','SECRET_KEY':'test-session-secret','PYTHONPATH':'backend'}
     proc=subprocess.Popen(['.venv/bin/uvicorn','app:app','--port','8125'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):
@@ -35,5 +35,17 @@ def test_real_http_workflow():
             args={'title':'MCP laptop','department':'Engineering','vendor':'Dell','justification':'Onboarding','items':[{'name':'Laptop','quantity':1,'unit_price':'500'}]}
             r=c.post('/mcp/',headers=mh,json={'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'create_purchase_request','arguments':args}}); assert r.status_code==200 and 'MCP laptop' in r.text,r.text
             assert any(x['title']=='MCP laptop' for x in c.get('/api/requests',headers=h).json())
+            if os.getenv('TEST_DATABASE_URL'):
+                from concurrent.futures import ThreadPoolExecutor
+                ids=[]
+                for i in range(2):
+                    d={'title':f'Concurrent {i}','department':'Marketing','vendor':'Demo','justification':'Test','items':[{'name':'Item','quantity':1,'unit_price':'600000'}]}
+                    created=c.post('/api/requests',headers=h,json=d).json(); ids.append(created['id'])
+                    assert c.post(f"/api/requests/{created['id']}/transition",headers=h,json={'action':'submit'}).status_code==200
+                def approve(i):
+                    return httpx.post(f'http://127.0.0.1:8125/api/requests/{i}/transition',headers=h,json={'action':'approve'}).status_code
+                with ThreadPoolExecutor(max_workers=2) as pool: results=list(pool.map(approve,ids))
+                assert sorted(results)==[200,409], results
+
     finally:
         proc.terminate(); proc.wait(timeout=5)

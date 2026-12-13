@@ -41,7 +41,7 @@ PYTHONPATH=backend pytest backend/tests -q
 npm --prefix frontend run build
 ```
 
-The integration test starts a local HTTP server and exercises REST and MCP using a temporary SQLite database; PostgreSQL concurrency and deployment require separate verification.
+The integration test starts a local HTTP server and exercises REST and MCP using a temporary SQLite database; The same workflow and a competing-approval test also passed against a temporary PostgreSQL 16 instance. Cloud deployment requires separate verification.
 
 ## Architecture
 
@@ -56,4 +56,4 @@ flowchart LR
 
 ## Limitations
 
-Single demo workspace and user, public demo credentials, no email verification, role management, full vendor directory, CSV export, analytics charts, or multi-tenant isolation. MCP uses a shared static credential rather than user-specific OAuth. PostgreSQL deployment, concurrent approvals, browser layout, actual Claude connector usage and public hosting are not yet verified. Generated budgets and all data are synthetic.
+Single demo workspace and user, public demo credentials, no email verification, role management, full vendor directory, CSV export, analytics charts, or multi-tenant isolation. MCP uses a shared static credential rather than user-specific OAuth. Cloud PostgreSQL deployment, comprehensive browser layout, actual Claude connector usage and public hosting are not yet verified. Generated budgets and all data are synthetic.
