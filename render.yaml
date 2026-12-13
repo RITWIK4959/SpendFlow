@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: spendflow
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MCP_API_KEY
+        generateValue: true
+      - key: PUBLIC_URL
+        sync: false
